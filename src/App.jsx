@@ -35,7 +35,7 @@ function App() {
 
   return (
     <div style={{ padding: "20px" }}>
-      <h1>FoodFacts</h1>
+      <h1>FoodFacts App 🍎</h1>
 
       <SearchBar onSearch={handleSearch} />
 
