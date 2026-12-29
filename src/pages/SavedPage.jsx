@@ -8,6 +8,7 @@ export default function SavedPage({
   compareCodes,
   onToggleSave,
   onToggleCompare,
+  onAddToPlate,
   onClearAll,
 }) {
   return (
@@ -39,7 +40,7 @@ export default function SavedPage({
           </div>
           <h3>Nothing saved yet</h3>
           <p>Tap the heart icon on any food card to keep it handy or compare it later.</p>
-          <Link to="/" className="btn-primary">
+          <Link to="/" viewTransition className="btn-primary">
             <Compass size={16} />
             Explore foods
           </Link>
@@ -51,6 +52,7 @@ export default function SavedPage({
           compareCodes={compareCodes}
           onToggleSave={onToggleSave}
           onToggleCompare={onToggleCompare}
+          onAddToPlate={onAddToPlate}
         />
       )}
     </main>

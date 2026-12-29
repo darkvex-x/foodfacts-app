@@ -5,11 +5,12 @@ import {
   ArrowLeft,
   GitCompareArrows,
   Heart,
+  Plus,
   Utensils,
 } from "lucide-react";
+import Odometer from "../components/Odometer";
 import {
   cleanAllergens,
-  formatNum,
   getNovaMeta,
   getNutriments,
   getNutriScoreMeta,
@@ -34,51 +35,57 @@ function MacroDonut({ protein = 0, carbs = 0, fat = 0, calories }) {
   let offset = 0;
 
   return (
-    <svg viewBox="0 0 160 160" className="donut-svg" aria-label="Macro calorie breakdown chart">
-      <circle
-        cx="80"
-        cy="80"
-        r={radius}
-        fill="none"
-        stroke="rgba(148,163,184,0.16)"
-        strokeWidth="16"
-      />
-      {segs.map((s, idx) => {
-        const len = (s.val / total) * circ;
-        const dashOffset = -offset;
-        offset += len;
-        return (
-          <circle
-            key={idx}
-            cx="80"
-            cy="80"
-            r={radius}
-            fill="none"
-            stroke={s.color}
-            strokeWidth="16"
-            strokeLinecap={len > 6 ? "round" : "butt"}
-            strokeDasharray={`${len} ${circ}`}
-            strokeDashoffset={dashOffset}
-            transform="rotate(-90 80 80)"
-            className="donut-seg"
-          />
-        );
-      })}
-      <text
-        x="80"
-        y="76"
-        textAnchor="middle"
-        fill="currentColor"
-        fontSize="26"
-        fontWeight="800"
-        fontFamily="Outfit, sans-serif"
+    <div style={{ position: "relative", width: 164, height: 164, flexShrink: 0 }}>
+      <svg viewBox="0 0 160 160" className="donut-svg" aria-label="Macro calorie breakdown chart">
+        <circle
+          cx="80"
+          cy="80"
+          r={radius}
+          fill="none"
+          stroke="rgba(148,163,184,0.16)"
+          strokeWidth="16"
+        />
+        {segs.map((s, idx) => {
+          const len = (s.val / total) * circ;
+          const dashOffset = -offset;
+          offset += len;
+          return (
+            <circle
+              key={idx}
+              cx="80"
+              cy="80"
+              r={radius}
+              fill="none"
+              stroke={s.color}
+              strokeWidth="16"
+              strokeLinecap={len > 6 ? "round" : "butt"}
+              strokeDasharray={`${len} ${circ}`}
+              strokeDashoffset={dashOffset}
+              transform="rotate(-90 80 80)"
+              className="donut-seg"
+            />
+          );
+        })}
+      </svg>
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          pointerEvents: "none",
+        }}
       >
-        {calories !== null ? formatNum(calories, 0) : "—"}
-      </text>
-      <text x="80" y="96" textAnchor="middle" fill="var(--text-muted)" fontSize="11" fontWeight="600">
-        kcal
-      </text>
-    </svg>
+        <strong style={{ fontFamily: "Outfit, sans-serif", fontSize: "1.65rem", fontWeight: 800 }}>
+          <Odometer value={calories} decimals={0} />
+        </strong>
+        <span style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--text-muted)" }}>
+          kcal
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -87,6 +94,7 @@ export default function DetailPage({
   compareCodes,
   onToggleSave,
   onToggleCompare,
+  onAddToPlate,
 }) {
   const { barcode } = useParams();
   const navigate = useNavigate();
@@ -174,16 +182,19 @@ export default function DetailPage({
   const imgUrl = product.image_front_url || product.image_url || product.image_small_url;
 
   const stats = [
-    { label: "Protein", val: nutriments.protein, unit: "g", color: "#10b981" },
-    { label: "Carbs", val: nutriments.carbs, unit: "g", color: "#38bdf8" },
-    { label: "Fat", val: nutriments.fat, unit: "g", color: "#f59e0b" },
-    { label: "Sugar", val: nutriments.sugar, unit: "g", color: "#f43f5e" },
-    { label: "Fiber", val: nutriments.fiber, unit: "g", color: "#84cc16" },
-    { label: "Salt", val: nutriments.salt, unit: "g", color: "#a78bfa" },
+    { label: "Protein", val: nutriments.protein, unit: "g", color: "#10b981", decimals: 1 },
+    { label: "Carbs", val: nutriments.carbs, unit: "g", color: "#38bdf8", decimals: 1 },
+    { label: "Fat", val: nutriments.fat, unit: "g", color: "#f59e0b", decimals: 1 },
+    { label: "Sugar", val: nutriments.sugar, unit: "g", color: "#f43f5e", decimals: 1 },
+    { label: "Fiber", val: nutriments.fiber, unit: "g", color: "#84cc16", decimals: 1 },
+    { label: "Salt", val: nutriments.salt, unit: "g", color: "#a78bfa", decimals: 2 },
   ];
 
   return (
-    <main className="page-container">
+    <main
+      className="page-container detail-aura"
+      style={score ? { "--detail-accent-bg": score.bg } : undefined}
+    >
       <button type="button" className="back-btn" onClick={() => navigate(-1)}>
         <ArrowLeft size={16} /> Back to results
       </button>
@@ -195,6 +206,7 @@ export default function DetailPage({
               <img
                 src={imgUrl}
                 alt={product.product_name}
+                style={{ viewTransitionName: `food-img-${product.code}` }}
                 onError={() => setFailedCode(barcode)}
               />
             ) : (
@@ -209,7 +221,12 @@ export default function DetailPage({
             {score && (
               <span
                 className="score-chip"
-                style={{ color: score.color, background: score.bg, borderColor: `${score.color}55` }}
+                style={{
+                  color: score.color,
+                  background: score.bg,
+                  borderColor: `${score.color}55`,
+                  viewTransitionName: `food-badge-${product.code}`,
+                }}
               >
                 Nutri-Score {score.label} · {score.desc}
               </span>
@@ -239,14 +256,31 @@ export default function DetailPage({
         </div>
 
         <div className="detail-panel">
-          <p className="detail-brand">{product.brands || "OpenFoodFacts"}</p>
-          <h1 className="detail-title">{product.product_name}</h1>
+          <p className="detail-brand" style={score ? { color: score.color } : undefined}>
+            {product.brands || "OpenFoodFacts"}
+          </p>
+          <h1
+            className="detail-title"
+            style={{ viewTransitionName: `food-title-${product.code}` }}
+          >
+            {product.product_name}
+          </h1>
 
           <div className="detail-actions">
             <button
               type="button"
-              className={`btn-primary ${isSaved ? "saved" : ""}`}
-              onClick={() => onToggleSave(product)}
+              className="btn-primary"
+              onClick={(e) => onAddToPlate(product, e.currentTarget)}
+            >
+              <Plus size={16} />
+              Add 100g to Plate
+            </button>
+
+            <button
+              type="button"
+              className={`btn-secondary ${isSaved ? "saved" : ""}`}
+              style={isSaved ? { borderColor: "#f43f5e", color: "#f43f5e" } : undefined}
+              onClick={(e) => onToggleSave(product, e.currentTarget)}
             >
               <Heart size={16} fill={isSaved ? "currentColor" : "none"} />
               {isSaved ? "Saved" : "Save food"}
@@ -296,7 +330,9 @@ export default function DetailPage({
                     <i className="stat-dot" style={{ background: s.color }} />
                     {s.label}
                   </span>
-                  <strong>{s.val !== null ? `${formatNum(s.val)}${s.unit}` : "—"}</strong>
+                  <strong>
+                    <Odometer value={s.val} decimals={s.decimals} suffix={s.unit} />
+                  </strong>
                 </div>
               ))}
             </div>
