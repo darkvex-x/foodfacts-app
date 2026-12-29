@@ -10,7 +10,7 @@ import SavedPage from "./pages/SavedPage";
 import useFoodSearch from "./hooks/useFoodSearch";
 
 const SAVED_KEY = "foodfacts_saved_items";
-const THEME_KEY = "foodfacts_theme";
+const THEME_KEY = "nutrivue_theme";
 const PLATE_KEY = "foodfacts_daily_plate";
 const GOAL_KEY = "foodfacts_calorie_goal";
 
@@ -40,9 +40,9 @@ export default function App() {
 
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem(THEME_KEY) || "dark";
+      return localStorage.getItem(THEME_KEY) || "light";
     } catch {
-      return "dark";
+      return "light";
     }
   });
 
@@ -181,13 +181,6 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <div className="aurora-bg" aria-hidden="true">
-        <div className="aurora-blob b1" />
-        <div className="aurora-blob b2" />
-        <div className="aurora-blob b3" />
-      </div>
-      <div className="grid-overlay" aria-hidden="true" />
-
       <FlyingParticleLayer particles={particles} />
 
       <NavBar

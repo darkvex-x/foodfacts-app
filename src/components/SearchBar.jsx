@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
+import MagneticButton from "./MagneticButton";
 
 export default function SearchBar({ initialValue = "", onSearch, loading }) {
   const [query, setQuery] = useState(initialValue);
@@ -10,7 +11,7 @@ export default function SearchBar({ initialValue = "", onSearch, loading }) {
   };
 
   return (
-    <div className="search-shell">
+    <div className="search-shell beam-pill">
       <form className="search-form" onSubmit={handleSubmit} role="search">
         <Search className="search-icon" size={20} />
         <input
@@ -31,10 +32,10 @@ export default function SearchBar({ initialValue = "", onSearch, loading }) {
             <X size={15} />
           </button>
         )}
-        <button type="submit" className="search-btn" disabled={loading}>
+        <MagneticButton type="submit" className="search-btn" disabled={loading}>
           <span>{loading ? "Searching" : "Search"}</span>
           <ArrowRight size={17} />
-        </button>
+        </MagneticButton>
       </form>
     </div>
   );

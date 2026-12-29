@@ -27,7 +27,7 @@ export default function NavBar({ savedCount, theme, onToggleTheme, savedBadgeRef
           >
             <Sparkles size={18} strokeWidth={2.4} />
           </motion.div>
-          <span>FoodFacts</span>
+          <span>NutriVue</span>
         </NavLink>
 
         <div className="nav-links">

@@ -65,9 +65,9 @@ export default function FoodCard({
   };
 
   const bars = [
-    { label: "Protein", val: nutriments.protein, max: 35, color: "#10b981" },
-    { label: "Carbs", val: nutriments.carbs, max: 80, color: "#38bdf8" },
-    { label: "Fat", val: nutriments.fat, max: 40, color: "#f59e0b" },
+    { label: "Protein", val: nutriments.protein, max: 35, color: "#5b9b68" },
+    { label: "Carbs", val: nutriments.carbs, max: 80, color: "#2d6a8e" },
+    { label: "Fat", val: nutriments.fat, max: 40, color: "#e8a23a" },
   ];
 
   return (

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Activity,
@@ -6,9 +6,11 @@ import {
   Clock,
   Filter,
   GitCompareArrows,
+  Leaf,
+  Plus,
   RotateCcw,
+  Search,
   SearchX,
-  Sparkles,
 } from "lucide-react";
 import SearchBar from "../components/SearchBar";
 import FoodList, { FoodSkeletonGrid } from "../components/FoodList";
@@ -34,8 +36,13 @@ export default function HomePage({
   const { data, loading, error, lastQuery, recent, searchFood, clearResults } = searchState;
   const [gradeFilter, setGradeFilter] = useState("all");
   const [sortBy, setSortBy] = useState("relevance");
+  const searchRef = useRef(null);
 
-  const hasSearched = loading || Boolean(lastQuery) || data.length > 0;
+  const focusSearch = () => {
+    searchRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const input = searchRef.current?.querySelector("input");
+    setTimeout(() => input?.focus(), 220);
+  };
 
   const visibleProducts = useMemo(() => {
     let list = data;
@@ -71,22 +78,49 @@ export default function HomePage({
 
   return (
     <main className="page-container">
-      <section className={`hero ${hasSearched ? "compact" : ""}`}>
-        {!hasSearched && (
+      {/* Warm Editorial Intro Band */}
+      <section className="editorial-hero">
+        <div className="editorial-hero-copy">
           <div className="hero-eyebrow">
-            <span className="pulse-dot" />
-            Live OpenFoodFacts Nutrition Lab
+            <Leaf size={13} />
+            NutriVue Daily Nutrition
           </div>
-        )}
+          <h1 className="editorial-title">Clear nutrition facts, built for everyday choices.</h1>
+          <p className="editorial-subtitle">
+            See what you&apos;ve eaten today, what&apos;s left for your goal, and compare packaged
+            foods with easy-to-read labels.
+          </p>
+        </div>
+        <div className="hero-cta-row">
+          <button type="button" className="btn-primary" onClick={focusSearch}>
+            <Plus size={16} />
+            Add meal
+          </button>
+          <button type="button" className="btn-secondary" onClick={focusSearch}>
+            <Search size={15} />
+            Explore food
+          </button>
+        </div>
+      </section>
 
-        <h1 className="hero-title">
-          Discover what&apos;s <span className="gradient-text">really inside</span> your food.
-        </h1>
+      {/* First-View Answer: What have I eaten & what's left today? */}
+      <DailyPlateBento
+        plate={plate}
+        calorieGoal={calorieGoal}
+        onChangeGoal={onChangeGoal}
+        onRemoveItem={onRemovePlateItem}
+        onClearPlate={onClearPlate}
+        ringRef={plateRingRef}
+      />
 
-        <p className="hero-subtitle">
-          Flip cards for X-Ray labels, morph straight into full breakdowns, log foods to your
-          liquid-fill Daily Plate, and compare products side-by-side.
-        </p>
+      {/* Search Card */}
+      <section className="search-section" ref={searchRef}>
+        <div className="search-section-head">
+          <h2>Explore foods</h2>
+          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
+            Powered by OpenFoodFacts
+          </span>
+        </div>
 
         <SearchBar
           key={lastQuery}
@@ -96,22 +130,20 @@ export default function HomePage({
         />
 
         <div className="chip-row">
-          <span className="chip-label">Try:</span>
+          <span className="chip-label">Quick picks:</span>
           {QUICK_SEARCHES.map((term) => (
-            <motion.button
+            <button
               key={term}
               type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.94 }}
               className={`chip ${lastQuery.toLowerCase() === term.toLowerCase() ? "active" : ""}`}
               onClick={() => handleSearch(term)}
             >
               {term}
-            </motion.button>
+            </button>
           ))}
         </div>
 
-        {recent.length > 0 && !hasSearched && (
+        {recent.length > 0 && (
           <div className="chip-row">
             <span className="chip-label">
               <Clock size={12} style={{ verticalAlign: "-1px", marginRight: 4 }} />
@@ -131,24 +163,15 @@ export default function HomePage({
         )}
       </section>
 
-      <DailyPlateBento
-        plate={plate}
-        calorieGoal={calorieGoal}
-        onChangeGoal={onChangeGoal}
-        onRemoveItem={onRemovePlateItem}
-        onClearPlate={onClearPlate}
-        ringRef={plateRingRef}
-      />
-
       {error && (
         <div className="empty-state">
-          <div className="empty-icon" style={{ background: "rgba(244,63,94,0.14)", color: "#f43f5e" }}>
-            <SearchX size={26} />
+          <div className="empty-icon" style={{ background: "var(--danger-soft)", color: "var(--danger)" }}>
+            <SearchX size={24} />
           </div>
           <h3>Something went wrong</h3>
           <p>{error}</p>
           <button type="button" className="btn-primary" onClick={() => handleSearch(lastQuery)}>
-            <RotateCcw size={16} />
+            <RotateCcw size={15} />
             Retry Search
           </button>
         </div>
@@ -180,7 +203,7 @@ export default function HomePage({
                         layoutId="grade-active-pill"
                         className="grade-pill-bg"
                         style={meta ? { "--pill-color": meta.color } : undefined}
-                        transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
                       />
                     )}
                     {g === "all" ? "All" : g.toUpperCase()}
@@ -208,7 +231,7 @@ export default function HomePage({
               results for <strong>&ldquo;{lastQuery}&rdquo;</strong>
             </span>
             <button type="button" className="chip" onClick={clearResults}>
-              Reset
+              Clear results
             </button>
           </div>
 
@@ -224,7 +247,7 @@ export default function HomePage({
           ) : (
             <div className="empty-state">
               <div className="empty-icon">
-                <Filter size={24} />
+                <Filter size={22} />
               </div>
               <h3>No products match Score {gradeFilter.toUpperCase()}</h3>
               <p>Try switching back to all grades to see the rest of your results.</p>
@@ -239,7 +262,7 @@ export default function HomePage({
       {!loading && !error && lastQuery && data.length === 0 && (
         <div className="empty-state">
           <div className="empty-icon">
-            <SearchX size={26} />
+            <SearchX size={24} />
           </div>
           <h3>No matches for &ldquo;{lastQuery}&rdquo;</h3>
           <p>Try a simpler ingredient name like oats, milk, yogurt, or chocolate.</p>
@@ -249,35 +272,35 @@ export default function HomePage({
         </div>
       )}
 
-      {!hasSearched && (
-        <section className="feature-strip" aria-label="App highlights">
+      {!loading && !error && !lastQuery && data.length === 0 && (
+        <section className="feature-strip" aria-label="Highlights">
           <div className="feature-tile">
             <div className="feature-tile-icon">
-              <Sparkles size={20} />
+              <Activity size={18} />
             </div>
-            <h4>3D X-Ray Flip Cards</h4>
-            <p>Tap the eye icon on any food card to flip it over for an FDA-style Nutrition Facts back.</p>
+            <h4>Readable macro breakdowns</h4>
+            <p>High-contrast cards and charts labeled directly so values are easy to scan.</p>
           </div>
           <div className="feature-tile">
             <div className="feature-tile-icon">
-              <Activity size={20} />
+              <Plus size={18} />
             </div>
-            <h4>Morphing Detail Views</h4>
-            <p>Product images, titles, and Nutri-Score badges smoothly morph across pages.</p>
+            <h4>One-tap meal logging</h4>
+            <p>Add any food to today&apos;s summary and instantly see what&apos;s left.</p>
           </div>
           <div className="feature-tile">
             <div className="feature-tile-icon">
-              <GitCompareArrows size={20} />
+              <GitCompareArrows size={18} />
             </div>
-            <h4>Color-Adaptive Auras</h4>
-            <p>Every card and detail page dynamically glows in its Nutri-Score color from A to E.</p>
+            <h4>Side-by-side compare</h4>
+            <p>Compare any two foods per 100g to pick the better everyday option.</p>
           </div>
           <div className="feature-tile">
             <div className="feature-tile-icon">
-              <BookmarkCheck size={20} />
+              <BookmarkCheck size={18} />
             </div>
-            <h4>Liquid-Fill Daily Plate</h4>
-            <p>Log foods with one click and watch the sloshing calorie ring and odometer counters rise.</p>
+            <h4>Quick flip nutrition label</h4>
+            <p>Flip any card to read sugar, fiber, salt, NOVA group, and allergens fast.</p>
           </div>
         </section>
       )}
