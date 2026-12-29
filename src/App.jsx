@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Link, Route, Routes } from "react-router-dom";
 import { GitCompareArrows, X } from "lucide-react";
 import NavBar from "./components/NavBar";
-import CompareModal from "./components/CompareModal";
-import FlyingParticleLayer from "./components/FlyingParticleLayer";
+import LogFoodModal from "./components/LogFoodModal";
 import HomePage from "./pages/HomePage";
 import DetailPage from "./pages/DetailPage";
 import SavedPage from "./pages/SavedPage";
+import ComparePage from "./pages/ComparePage";
 import useFoodSearch from "./hooks/useFoodSearch";
+import { MEALS } from "./utils/nutrition";
 
 const SAVED_KEY = "foodfacts_saved_items";
-const THEME_KEY = "nutrivue_theme";
+const THEME_KEY = "nutrivue_theme_v2";
 const PLATE_KEY = "foodfacts_daily_plate";
 const GOAL_KEY = "foodfacts_calorie_goal";
 
@@ -29,14 +30,10 @@ export default function App() {
   const [plate, setPlate] = useState(() => loadJSON(PLATE_KEY, []));
   const [calorieGoal, setCalorieGoal] = useState(() => loadJSON(GOAL_KEY, 2000));
   const [compare, setCompare] = useState([]);
-  const [compareOpen, setCompareOpen] = useState(false);
+  const [logTarget, setLogTarget] = useState(null); // { product, initialEntry }
   const [toasts, setToasts] = useState([]);
-  const [particles, setParticles] = useState([]);
 
   const toastId = useRef(0);
-  const particleId = useRef(0);
-  const savedBadgeRef = useRef(null);
-  const plateRingRef = useRef(null);
 
   const [theme, setTheme] = useState(() => {
     try {
@@ -51,7 +48,7 @@ export default function App() {
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [theme]);
 
@@ -82,27 +79,6 @@ export default function App() {
   const savedCodes = useMemo(() => new Set(saved.map((i) => i.code)), [saved]);
   const compareCodes = useMemo(() => new Set(compare.map((i) => i.code)), [compare]);
 
-  const spawnParticle = useCallback((sourceEl, targetEl, color = "#f43f5e") => {
-    if (!sourceEl || !targetEl) return;
-    const sRect = sourceEl.getBoundingClientRect();
-    const tRect = targetEl.getBoundingClientRect();
-    const id = ++particleId.current;
-
-    const particle = {
-      id,
-      startX: sRect.left + sRect.width / 2,
-      startY: sRect.top + sRect.height / 2,
-      endX: tRect.left + tRect.width / 2,
-      endY: tRect.top + tRect.height / 2,
-      color,
-    };
-
-    setParticles((prev) => [...prev, particle]);
-    setTimeout(() => {
-      setParticles((prev) => prev.filter((p) => p.id !== id));
-    }, 760);
-  }, []);
-
   const pushToast = useCallback((message, undoAction = null) => {
     const id = ++toastId.current;
     setToasts((prev) => [...prev.slice(-2), { id, message, undoAction }]);
@@ -112,7 +88,7 @@ export default function App() {
   }, []);
 
   const handleToggleSave = useCallback(
-    (product, sourceEl) => {
+    (product) => {
       if (!product?.code) return;
       const exists = savedCodes.has(product.code);
 
@@ -125,31 +101,62 @@ export default function App() {
         });
       } else {
         setSaved((prev) => [product, ...prev]);
-        spawnParticle(sourceEl, savedBadgeRef.current, "#f43f5e");
         pushToast(`Saved "${product.product_name}"`);
       }
     },
-    [savedCodes, pushToast, spawnParticle],
+    [savedCodes, pushToast],
   );
 
-  const handleAddToPlate = useCallback(
-    (product, sourceEl) => {
-      if (!product?.code) return;
-      setPlate((prev) => [product, ...prev]);
-      spawnParticle(sourceEl, plateRingRef.current || savedBadgeRef.current, "#10b981");
-      pushToast(`Logged 100g of "${product.product_name}"`);
-    },
-    [pushToast, spawnParticle],
-  );
-
-  const handleRemovePlateItem = useCallback((index) => {
-    setPlate((prev) => prev.filter((_, i) => i !== index));
+  const handleOpenAddModal = useCallback((product) => {
+    if (!product?.code) return;
+    setLogTarget({ product, initialEntry: null });
   }, []);
+
+  const handleOpenEditModal = useCallback((entry) => {
+    if (!entry?.code) return;
+    setLogTarget({ product: entry, initialEntry: entry });
+  }, []);
+
+  const handleConfirmLog = useCallback(
+    ({ entry }) => {
+      const mealLabel = MEALS.find((m) => m.id === entry.meal)?.label || "Today";
+      if (logTarget?.initialEntry) {
+        setPlate((prev) =>
+          prev.map((item) =>
+            (item.entryId && item.entryId === entry.entryId) ||
+            (!item.entryId && item.code === entry.code)
+              ? entry
+              : item,
+          ),
+        );
+        pushToast(`Updated "${entry.product_name}" (${entry.grams}g)`);
+      } else {
+        const stamped = { ...entry, entryId: `${entry.code}-${Date.now()}` };
+        setPlate((prev) => [stamped, ...prev]);
+        pushToast(`Added ${entry.grams}g of "${entry.product_name}" to ${mealLabel}`);
+      }
+      setLogTarget(null);
+    },
+    [logTarget, pushToast],
+  );
+
+  const handleRemoveEntry = useCallback(
+    (entryId) => {
+      const removed = plate.find((item) => item.entryId === entryId);
+      setPlate((prev) => prev.filter((item) => item.entryId !== entryId));
+      if (removed) {
+        pushToast(`Removed "${removed.product_name}"`, () => {
+          setPlate((prev) => [removed, ...prev]);
+        });
+      }
+    },
+    [plate, pushToast],
+  );
 
   const handleClearPlate = useCallback(() => {
     const backup = plate;
     setPlate([]);
-    pushToast("Reset today's plate", () => setPlate(backup));
+    pushToast("Cleared today's log", () => setPlate(backup));
   }, [plate, pushToast]);
 
   const handleToggleCompare = useCallback(
@@ -165,13 +172,17 @@ export default function App() {
         }
         const next = [...prev, product];
         if (next.length === 2) {
-          pushToast("2 foods ready — click Compare!");
+          pushToast("2 foods ready in Compare tab");
         }
         return next;
       });
     },
     [pushToast],
   );
+
+  const handleRemoveCompare = useCallback((code) => {
+    setCompare((prev) => prev.filter((p) => p.code !== code));
+  }, []);
 
   const handleClearSaved = useCallback(() => {
     const backup = saved;
@@ -181,13 +192,11 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <FlyingParticleLayer particles={particles} />
-
       <NavBar
         savedCount={saved.length}
+        compareCount={compare.length}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-        savedBadgeRef={savedBadgeRef}
       />
 
       <Routes>
@@ -200,13 +209,23 @@ export default function App() {
               compareCodes={compareCodes}
               plate={plate}
               calorieGoal={calorieGoal}
-              plateRingRef={plateRingRef}
               onChangeGoal={setCalorieGoal}
-              onRemovePlateItem={handleRemovePlateItem}
+              onEditEntry={handleOpenEditModal}
+              onRemoveEntry={handleRemoveEntry}
               onClearPlate={handleClearPlate}
-              onAddToPlate={handleAddToPlate}
+              onAddToPlate={handleOpenAddModal}
               onToggleSave={handleToggleSave}
               onToggleCompare={handleToggleCompare}
+            />
+          }
+        />
+        <Route
+          path="/compare"
+          element={
+            <ComparePage
+              items={compare}
+              onRemove={handleRemoveCompare}
+              onClear={() => setCompare([])}
             />
           }
         />
@@ -218,7 +237,7 @@ export default function App() {
               compareCodes={compareCodes}
               onToggleSave={handleToggleSave}
               onToggleCompare={handleToggleCompare}
-              onAddToPlate={handleAddToPlate}
+              onAddToPlate={handleOpenAddModal}
             />
           }
         />
@@ -231,47 +250,40 @@ export default function App() {
               compareCodes={compareCodes}
               onToggleSave={handleToggleSave}
               onToggleCompare={handleToggleCompare}
-              onAddToPlate={handleAddToPlate}
+              onAddToPlate={handleOpenAddModal}
               onClearAll={handleClearSaved}
             />
           }
         />
       </Routes>
 
-      {compare.length > 0 && (
+      {compare.length === 2 && (
         <div className="compare-dock">
           <div className="compare-dock-names">
-            <GitCompareArrows size={16} color="#38bdf8" />
-            {compare.map((item) => (
-              <span className="dock-pill" key={item.code}>
-                {item.product_name}
-              </span>
-            ))}
+            <GitCompareArrows size={15} />
+            <span>2 foods ready</span>
           </div>
-
-          {compare.length === 2 ? (
-            <button type="button" className="btn-primary" onClick={() => setCompareOpen(true)}>
-              Compare
-            </button>
-          ) : (
-            <span style={{ fontSize: "0.78rem", color: "var(--text-muted)", whiteSpace: "nowrap" }}>
-              Pick 1 more
-            </span>
-          )}
-
+          <Link to="/compare" className="btn-primary" style={{ padding: "7px 14px", fontSize: "0.82rem" }}>
+            Open Compare
+          </Link>
           <button
             type="button"
             className="search-clear"
             onClick={() => setCompare([])}
             aria-label="Clear compare list"
           >
-            <X size={15} />
+            <X size={14} />
           </button>
         </div>
       )}
 
-      {compareOpen && (
-        <CompareModal items={compare} onClose={() => setCompareOpen(false)} />
+      {logTarget && (
+        <LogFoodModal
+          product={logTarget.product}
+          initialEntry={logTarget.initialEntry}
+          onConfirm={handleConfirmLog}
+          onClose={() => setLogTarget(null)}
+        />
       )}
 
       <div className="toast-stack" aria-live="polite">

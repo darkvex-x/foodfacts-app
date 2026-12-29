@@ -1,4 +1,11 @@
-// Shared nutrition helpers & formatters
+// Shared nutrition helpers, serving conversions & meal categories
+
+export const MEALS = [
+  { id: "breakfast", label: "Breakfast" },
+  { id: "lunch", label: "Lunch" },
+  { id: "dinner", label: "Dinner" },
+  { id: "snacks", label: "Snacks" },
+];
 
 export const formatNum = (val, decimals = 1) => {
   if (val === null || val === undefined || Number.isNaN(Number(val))) return null;
@@ -45,14 +52,75 @@ export const hasServingData = (product) => {
   );
 };
 
+export const parseServingGrams = (product) => {
+  const sq = Number(product?.serving_quantity);
+  if (!Number.isNaN(sq) && sq > 0) return sq;
+  const match = String(product?.serving_size || "").match(/(\d+(\.\d+)?)\s*(g|ml)/i);
+  if (match) return Number(match[1]);
+  return null;
+};
+
+export const getServingOptions = (product) => {
+  const pkgServing = parseServingGrams(product);
+  const options = [
+    { id: "g", label: "Grams (g)", gramsPerUnit: 1, defaultQty: 100 },
+    { id: "piece", label: "Piece (approx. 100g)", gramsPerUnit: 100, defaultQty: 1 },
+    { id: "cup", label: "Cup (approx. 240g)", gramsPerUnit: 240, defaultQty: 1 },
+    { id: "tbsp", label: "Tablespoon (15g)", gramsPerUnit: 15, defaultQty: 1 },
+  ];
+
+  if (pkgServing) {
+    options.unshift({
+      id: "serving",
+      label: `Package serving (${product?.serving_size || `${pkgServing}g`})`,
+      gramsPerUnit: pkgServing,
+      defaultQty: 1,
+    });
+  }
+
+  return options;
+};
+
+export const scaleNutriments = (product, grams) => {
+  const base = getNutriments(product, "100g");
+  const factor = Math.max(0, Number(grams) || 0) / 100;
+  const scale = (v) => (v === null ? null : v * factor);
+
+  return {
+    calories: scale(base.calories),
+    protein: scale(base.protein),
+    carbs: scale(base.carbs),
+    fat: scale(base.fat),
+    sugar: scale(base.sugar),
+    fiber: scale(base.fiber),
+    salt: scale(base.salt),
+  };
+};
+
+export const getEntryGrams = (entry) => {
+  if (typeof entry?.grams === "number" && !Number.isNaN(entry.grams)) {
+    return entry.grams;
+  }
+  return 100;
+};
+
+export const formatEntryServing = (entry) => {
+  const g = Math.round(getEntryGrams(entry));
+  if (entry?.unitLabel && entry?.quantity !== undefined) {
+    if (entry.unitId === "g") return `${g}g`;
+    return `${entry.quantity} ${entry.unitId} (${g}g)`;
+  }
+  return `${g}g`;
+};
+
 export const getNutriScoreMeta = (grade) => {
   const g = String(grade || "").toLowerCase();
   const map = {
-    a: { label: "A", desc: "Excellent", color: "#10b981", bg: "rgba(16, 185, 129, 0.16)" },
-    b: { label: "B", desc: "Good", color: "#84cc16", bg: "rgba(132, 204, 22, 0.16)" },
-    c: { label: "C", desc: "Fair", color: "#f59e0b", bg: "rgba(245, 158, 11, 0.16)" },
-    d: { label: "D", desc: "Poor", color: "#f97316", bg: "rgba(249, 115, 22, 0.16)" },
-    e: { label: "E", desc: "Avoid Often", color: "#f43f5e", bg: "rgba(244, 63, 94, 0.16)" },
+    a: { label: "A", desc: "Excellent", color: "#153d35", bg: "#e3eee9" },
+    b: { label: "B", desc: "Good", color: "#3d6b47", bg: "#e6f1e6" },
+    c: { label: "C", desc: "Fair", color: "#8a6212", bg: "#fbf1d8" },
+    d: { label: "D", desc: "Caution", color: "#9c4e18", bg: "#f9e9dc" },
+    e: { label: "E", desc: "Limit", color: "#9c2f24", bg: "#f9e4e2" },
   };
   return map[g] || null;
 };
@@ -60,10 +128,10 @@ export const getNutriScoreMeta = (grade) => {
 export const getNovaMeta = (group) => {
   const g = Number(group);
   const map = {
-    1: { label: "NOVA 1", desc: "Unprocessed / minimal", color: "#10b981" },
-    2: { label: "NOVA 2", desc: "Processed culinary", color: "#84cc16" },
-    3: { label: "NOVA 3", desc: "Processed food", color: "#f59e0b" },
-    4: { label: "NOVA 4", desc: "Ultra-processed", color: "#f43f5e" },
+    1: { label: "NOVA 1", desc: "Minimally processed", color: "#153d35" },
+    2: { label: "NOVA 2", desc: "Culinary ingredient", color: "#3d6b47" },
+    3: { label: "NOVA 3", desc: "Processed food", color: "#8a6212" },
+    4: { label: "NOVA 4", desc: "Ultra-processed", color: "#9c2f24" },
   };
   return map[g] || null;
 };
@@ -78,7 +146,7 @@ export const QUICK_SEARCHES = [
   "Banana",
   "Oats",
   "Greek Yogurt",
-  "Dark Chocolate",
+  "Eggs",
   "Avocado",
   "Almond Milk",
   "Peanut Butter",
