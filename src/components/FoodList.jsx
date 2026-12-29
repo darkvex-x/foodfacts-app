@@ -23,6 +23,7 @@ export default function FoodList({
   compareCodes,
   onToggleSave,
   onToggleCompare,
+  onAddToPlate,
 }) {
   return (
     <div className="food-grid">
@@ -35,6 +36,7 @@ export default function FoodList({
           isComparing={compareCodes.has(product.code)}
           onToggleSave={onToggleSave}
           onToggleCompare={onToggleCompare}
+          onAddToPlate={onAddToPlate}
         />
       ))}
     </div>

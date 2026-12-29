@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import {
   Activity,
   BookmarkCheck,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react";
 import SearchBar from "../components/SearchBar";
 import FoodList, { FoodSkeletonGrid } from "../components/FoodList";
+import DailyPlateBento from "../components/DailyPlateBento";
 import { getNutriments, getNutriScoreMeta, QUICK_SEARCHES } from "../utils/nutrition";
 
 const GRADES = ["all", "a", "b", "c", "d", "e"];
@@ -19,6 +21,13 @@ export default function HomePage({
   searchState,
   savedCodes,
   compareCodes,
+  plate,
+  calorieGoal,
+  plateRingRef,
+  onChangeGoal,
+  onRemovePlateItem,
+  onClearPlate,
+  onAddToPlate,
   onToggleSave,
   onToggleCompare,
 }) {
@@ -75,8 +84,8 @@ export default function HomePage({
         </h1>
 
         <p className="hero-subtitle">
-          Search millions of packaged foods, visualize macros in real time, filter by Nutri-Score,
-          and compare products side-by-side.
+          Flip cards for X-Ray labels, morph straight into full breakdowns, log foods to your
+          liquid-fill Daily Plate, and compare products side-by-side.
         </p>
 
         <SearchBar
@@ -89,14 +98,16 @@ export default function HomePage({
         <div className="chip-row">
           <span className="chip-label">Try:</span>
           {QUICK_SEARCHES.map((term) => (
-            <button
+            <motion.button
               key={term}
               type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.94 }}
               className={`chip ${lastQuery.toLowerCase() === term.toLowerCase() ? "active" : ""}`}
               onClick={() => handleSearch(term)}
             >
               {term}
-            </button>
+            </motion.button>
           ))}
         </div>
 
@@ -119,6 +130,15 @@ export default function HomePage({
           </div>
         )}
       </section>
+
+      <DailyPlateBento
+        plate={plate}
+        calorieGoal={calorieGoal}
+        onChangeGoal={onChangeGoal}
+        onRemoveItem={onRemovePlateItem}
+        onClearPlate={onClearPlate}
+        ringRef={plateRingRef}
+      />
 
       {error && (
         <div className="empty-state">
@@ -146,14 +166,23 @@ export default function HomePage({
               </span>
               {GRADES.map((g) => {
                 const meta = getNutriScoreMeta(g);
+                const active = gradeFilter === g;
                 return (
                   <button
                     key={g}
                     type="button"
-                    className={`grade-pill ${gradeFilter === g ? "active" : ""}`}
+                    className={`grade-pill ${active ? "active" : ""}`}
                     style={meta ? { "--pill-color": meta.color } : undefined}
                     onClick={() => setGradeFilter(g)}
                   >
+                    {active && (
+                      <motion.span
+                        layoutId="grade-active-pill"
+                        className="grade-pill-bg"
+                        style={meta ? { "--pill-color": meta.color } : undefined}
+                        transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                      />
+                    )}
                     {g === "all" ? "All" : g.toUpperCase()}
                   </button>
                 );
@@ -190,6 +219,7 @@ export default function HomePage({
               compareCodes={compareCodes}
               onToggleSave={onToggleSave}
               onToggleCompare={onToggleCompare}
+              onAddToPlate={onAddToPlate}
             />
           ) : (
             <div className="empty-state">
@@ -225,29 +255,29 @@ export default function HomePage({
             <div className="feature-tile-icon">
               <Sparkles size={20} />
             </div>
-            <h4>3D Spotlight Cards</h4>
-            <p>Hover across any food card for smooth cursor-tracking glow, tilt, and macro bars.</p>
+            <h4>3D X-Ray Flip Cards</h4>
+            <p>Tap the eye icon on any food card to flip it over for an FDA-style Nutrition Facts back.</p>
           </div>
           <div className="feature-tile">
             <div className="feature-tile-icon">
               <Activity size={20} />
             </div>
-            <h4>Live Macro Donut</h4>
-            <p>Open any product to inspect animated calorie breakdowns, NOVA group, and allergens.</p>
+            <h4>Morphing Detail Views</h4>
+            <p>Product images, titles, and Nutri-Score badges smoothly morph across pages.</p>
           </div>
           <div className="feature-tile">
             <div className="feature-tile-icon">
               <GitCompareArrows size={20} />
             </div>
-            <h4>Side-by-Side Compare</h4>
-            <p>Pick any two foods to immediately spot the higher-protein or lower-sugar winner.</p>
+            <h4>Color-Adaptive Auras</h4>
+            <p>Every card and detail page dynamically glows in its Nutri-Score color from A to E.</p>
           </div>
           <div className="feature-tile">
             <div className="feature-tile-icon">
               <BookmarkCheck size={20} />
             </div>
-            <h4>Saved Locally</h4>
-            <p>Your favorite foods persist in your browser automatically — even after refreshing.</p>
+            <h4>Liquid-Fill Daily Plate</h4>
+            <p>Log foods with one click and watch the sloshing calorie ring and odometer counters rise.</p>
           </div>
         </section>
       )}
