@@ -27,9 +27,9 @@ function MacroDonut({ protein = 0, carbs = 0, fat = 0, calories }) {
   const circ = 2 * Math.PI * radius;
 
   const segs = [
-    { val: p, color: "#5b9b68" },
-    { val: c, color: "#2d6a8e" },
-    { val: f, color: "#e8a23a" },
+    { val: p, color: "#24152b" },
+    { val: c, color: "#60334f" },
+    { val: f, color: "#c8784a" },
   ];
 
   let offset = 0;
@@ -182,12 +182,12 @@ export default function DetailPage({
   const imgUrl = product.image_front_url || product.image_url || product.image_small_url;
 
   const stats = [
-    { label: "Protein", val: nutriments.protein, unit: "g", color: "#5b9b68", decimals: 1 },
-    { label: "Carbs", val: nutriments.carbs, unit: "g", color: "#2d6a8e", decimals: 1 },
-    { label: "Fat", val: nutriments.fat, unit: "g", color: "#e8a23a", decimals: 1 },
-    { label: "Sugar", val: nutriments.sugar, unit: "g", color: "#c44536", decimals: 1 },
-    { label: "Fiber", val: nutriments.fiber, unit: "g", color: "#174c3c", decimals: 1 },
-    { label: "Salt", val: nutriments.salt, unit: "g", color: "#6e7b72", decimals: 2 },
+    { label: "Protein", val: nutriments.protein, unit: "g", color: "#24152b", decimals: 1 },
+    { label: "Carbs", val: nutriments.carbs, unit: "g", color: "#60334f", decimals: 1 },
+    { label: "Fat", val: nutriments.fat, unit: "g", color: "#c8784a", decimals: 1 },
+    { label: "Sugar", val: nutriments.sugar, unit: "g", color: "#a23232", decimals: 1 },
+    { label: "Fiber", val: nutriments.fiber, unit: "g", color: "#d9a6a0", decimals: 1 },
+    { label: "Salt", val: nutriments.salt, unit: "g", color: "#7c7177", decimals: 2 },
   ];
 
   return (

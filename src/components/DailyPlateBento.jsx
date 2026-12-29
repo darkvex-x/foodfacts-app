@@ -93,11 +93,11 @@ export default function DailyPlateBento({
   }
 
   const nutrientRows = [
-    { label: "Protein", val: totals.protein, goal: Math.round((calorieGoal * 0.25) / 4), color: "#153d35" },
-    { label: "Carbs", val: totals.carbs, goal: Math.round((calorieGoal * 0.45) / 4), color: "#8fa58b" },
-    { label: "Fat", val: totals.fat, goal: Math.round((calorieGoal * 0.3) / 9), color: "#e7b84b" },
-    { label: "Fiber", val: totals.fiber, goal: 28, color: "#5b8266" },
-    { label: "Sugar", val: totals.sugar, goal: 50, color: "#c44536" },
+    { label: "Protein", val: totals.protein, goal: Math.round((calorieGoal * 0.25) / 4), color: "#24152b" },
+    { label: "Carbs", val: totals.carbs, goal: Math.round((calorieGoal * 0.45) / 4), color: "#60334f" },
+    { label: "Fat", val: totals.fat, goal: Math.round((calorieGoal * 0.3) / 9), color: "#c8784a" },
+    { label: "Fiber", val: totals.fiber, goal: 28, color: "#d9a6a0" },
+    { label: "Sugar", val: totals.sugar, goal: 50, color: "#a23232" },
   ];
 
   return (

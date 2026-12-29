@@ -116,11 +116,11 @@ export const formatEntryServing = (entry) => {
 export const getNutriScoreMeta = (grade) => {
   const g = String(grade || "").toLowerCase();
   const map = {
-    a: { label: "A", desc: "Excellent", color: "#153d35", bg: "#e3eee9" },
-    b: { label: "B", desc: "Good", color: "#3d6b47", bg: "#e6f1e6" },
-    c: { label: "C", desc: "Fair", color: "#8a6212", bg: "#fbf1d8" },
+    a: { label: "A", desc: "Excellent", color: "#24152b", bg: "#efe8f2" },
+    b: { label: "B", desc: "Good", color: "#60334f", bg: "#f3e7ee" },
+    c: { label: "C", desc: "Fair", color: "#8f5129", bg: "#f8ece4" },
     d: { label: "D", desc: "Caution", color: "#9c4e18", bg: "#f9e9dc" },
-    e: { label: "E", desc: "Limit", color: "#9c2f24", bg: "#f9e4e2" },
+    e: { label: "E", desc: "Limit", color: "#a23232", bg: "#f9e6e6" },
   };
   return map[g] || null;
 };
