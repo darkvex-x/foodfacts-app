@@ -11,13 +11,13 @@ import ComparePage from "./pages/ComparePage";
 import useFoodSearch from "./hooks/useFoodSearch";
 import { MEALS } from "./utils/nutrition";
 
-const SAVED_KEY = "foodfacts_saved_items";
-const PLATE_KEY = "foodfacts_daily_plate";
-const GOAL_KEY = "foodfacts_calorie_goal";
+const SAVED_KEY = "nutrivue_saved_items";
+const PLATE_KEY = "nutrivue_daily_plate";
+const GOAL_KEY = "nutrivue_calorie_goal";
 
-const loadJSON = (key, fallback) => {
+const loadJSON = (key, fallback, legacyKey) => {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(key) ?? (legacyKey ? localStorage.getItem(legacyKey) : null);
     return raw ? JSON.parse(raw) : fallback;
   } catch {
     return fallback;
@@ -32,9 +32,9 @@ const pageVariants = {
 
 export default function App() {
   const searchState = useFoodSearch();
-  const [saved, setSaved] = useState(() => loadJSON(SAVED_KEY, []));
-  const [plate, setPlate] = useState(() => loadJSON(PLATE_KEY, []));
-  const [calorieGoal, setCalorieGoal] = useState(() => loadJSON(GOAL_KEY, 2000));
+  const [saved, setSaved] = useState(() => loadJSON(SAVED_KEY, [], "foodfacts_saved_items"));
+  const [plate, setPlate] = useState(() => loadJSON(PLATE_KEY, [], "foodfacts_daily_plate"));
+  const [calorieGoal, setCalorieGoal] = useState(() => loadJSON(GOAL_KEY, 2000, "foodfacts_calorie_goal"));
   const [compare, setCompare] = useState([]);
   const [logTarget, setLogTarget] = useState(null);
   const [toasts, setToasts] = useState([]);

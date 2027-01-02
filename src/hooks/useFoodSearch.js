@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
-const RECENT_KEY = "foodfacts_recent_searches";
+const RECENT_KEY = "nutrivue_recent_searches";
 const TIMEOUT_MS = 10000;
 const FIELDS =
   "code,product_name,brands,image_front_small_url,image_small_url,image_url,nutriments,nutriscore_grade,nova_group,allergens_tags,serving_size,serving_quantity,quantity";
