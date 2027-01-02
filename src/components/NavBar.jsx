@@ -1,13 +1,13 @@
 import { NavLink } from "react-router-dom";
-import { Bookmark, GitCompareArrows, Leaf, Search } from "lucide-react";
+import { Bookmark, GitCompareArrows, Search } from "lucide-react";
 
 export default function NavBar({ savedCount, compareCount }) {
   return (
     <header className="navbar-wrap">
       <nav className="navbar" aria-label="Main navigation">
         <NavLink to="/" className="brand">
-          <div className="brand-mark">
-            <Leaf size={17} strokeWidth={2.4} />
+          <div className="brand-mark brand-logo-wrap">
+            <img src="/nutrivue-logo.png" alt="NutriVue logo" className="brand-logo" />
           </div>
           <span>NutriVue</span>
         </NavLink>
