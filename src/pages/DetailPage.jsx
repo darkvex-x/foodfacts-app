@@ -8,9 +8,9 @@ import {
   Plus,
   Utensils,
 } from "lucide-react";
-import Odometer from "../components/Odometer";
 import {
   cleanAllergens,
+  formatNum,
   getNovaMeta,
   getNutriments,
   getNutriScoreMeta,
@@ -27,9 +27,9 @@ function MacroDonut({ protein = 0, carbs = 0, fat = 0, calories }) {
   const circ = 2 * Math.PI * radius;
 
   const segs = [
-    { val: p, color: "#24152b" },
-    { val: c, color: "#60334f" },
-    { val: f, color: "#c8784a" },
+    { val: p, color: "#18352b" },
+    { val: c, color: "#3b8a5b" },
+    { val: f, color: "#c96a42" },
   ];
 
   let offset = 0;
@@ -37,14 +37,7 @@ function MacroDonut({ protein = 0, carbs = 0, fat = 0, calories }) {
   return (
     <div style={{ position: "relative", width: 164, height: 164, flexShrink: 0 }}>
       <svg viewBox="0 0 160 160" className="donut-svg" aria-label="Macro calorie breakdown chart">
-        <circle
-          cx="80"
-          cy="80"
-          r={radius}
-          fill="none"
-          stroke="rgba(148,163,184,0.16)"
-          strokeWidth="16"
-        />
+        <circle cx="80" cy="80" r={radius} fill="none" stroke="#e2ede1" strokeWidth="16" />
         {segs.map((s, idx) => {
           const len = (s.val / total) * circ;
           const dashOffset = -offset;
@@ -78,10 +71,10 @@ function MacroDonut({ protein = 0, carbs = 0, fat = 0, calories }) {
           pointerEvents: "none",
         }}
       >
-        <strong style={{ fontFamily: "Outfit, sans-serif", fontSize: "1.65rem", fontWeight: 800 }}>
-          <Odometer value={calories} decimals={0} />
+        <strong style={{ fontFamily: "var(--font-serif)", fontSize: "1.65rem", color: "var(--pine)" }}>
+          {calories !== null ? formatNum(calories, 0) : "—"}
         </strong>
-        <span style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--text-muted)" }}>
+        <span style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--ink-muted)" }}>
           kcal
         </span>
       </div>
@@ -141,13 +134,12 @@ export default function DetailPage({
       <main className="page-container">
         <div className="detail-grid">
           <div className="detail-panel">
-            <div className="skel skel-img" style={{ height: 300 }} />
+            <div className="skel skel-img" style={{ height: 280 }} />
           </div>
-          <div className="detail-panel" style={{ display: "grid", gap: 16 }}>
+          <div className="detail-panel" style={{ display: "grid", gap: 14 }}>
             <div className="skel skel-sm" />
-            <div className="skel skel-lg" style={{ height: 34 }} />
-            <div className="skel skel-img" style={{ height: 170 }} />
-            <div className="skel skel-bar" />
+            <div className="skel skel-lg" style={{ height: 32 }} />
+            <div className="skel skel-img" style={{ height: 160 }} />
             <div className="skel skel-bar" />
           </div>
         </div>
@@ -182,19 +174,16 @@ export default function DetailPage({
   const imgUrl = product.image_front_url || product.image_url || product.image_small_url;
 
   const stats = [
-    { label: "Protein", val: nutriments.protein, unit: "g", color: "#24152b", decimals: 1 },
-    { label: "Carbs", val: nutriments.carbs, unit: "g", color: "#60334f", decimals: 1 },
-    { label: "Fat", val: nutriments.fat, unit: "g", color: "#c8784a", decimals: 1 },
-    { label: "Sugar", val: nutriments.sugar, unit: "g", color: "#a23232", decimals: 1 },
-    { label: "Fiber", val: nutriments.fiber, unit: "g", color: "#d9a6a0", decimals: 1 },
-    { label: "Salt", val: nutriments.salt, unit: "g", color: "#7c7177", decimals: 2 },
+    { label: "Protein", val: nutriments.protein, unit: "g", color: "#18352b", decimals: 1 },
+    { label: "Carbs", val: nutriments.carbs, unit: "g", color: "#3b8a5b", decimals: 1 },
+    { label: "Fat", val: nutriments.fat, unit: "g", color: "#c96a42", decimals: 1 },
+    { label: "Sugar", val: nutriments.sugar, unit: "g", color: "#b83b3b", decimals: 1 },
+    { label: "Fiber", val: nutriments.fiber, unit: "g", color: "#7ca386", decimals: 1 },
+    { label: "Salt", val: nutriments.salt, unit: "g", color: "#5f7368", decimals: 2 },
   ];
 
   return (
-    <main
-      className="page-container detail-aura"
-      style={score ? { "--detail-accent-bg": score.bg } : undefined}
-    >
+    <main className="page-container">
       <button type="button" className="back-btn" onClick={() => navigate(-1)}>
         <ArrowLeft size={16} /> Back to results
       </button>
@@ -206,12 +195,11 @@ export default function DetailPage({
               <img
                 src={imgUrl}
                 alt={product.product_name}
-                style={{ viewTransitionName: `food-img-${product.code}` }}
                 onError={() => setFailedCode(barcode)}
               />
             ) : (
               <div className="card-fallback">
-                <Utensils size={42} />
+                <Utensils size={40} />
                 <span>No product image</span>
               </div>
             )}
@@ -219,78 +207,48 @@ export default function DetailPage({
 
           <div className="detail-badges">
             {score && (
-              <span
-                className="score-chip"
-                style={{
-                  color: score.color,
-                  background: score.bg,
-                  borderColor: `${score.color}55`,
-                  viewTransitionName: `food-badge-${product.code}`,
-                }}
-              >
+              <span className="score-chip" style={{ color: score.color, background: score.bg }}>
                 Nutri-Score {score.label} · {score.desc}
               </span>
             )}
             {nova && (
-              <span
-                className="score-chip"
-                style={{
-                  color: nova.color,
-                  background: `${nova.color}22`,
-                  borderColor: `${nova.color}55`,
-                }}
-              >
+              <span className="score-chip" style={{ color: nova.color, background: "var(--mint)" }}>
                 {nova.label} · {nova.desc}
               </span>
             )}
           </div>
 
           {product.quantity && (
-            <p style={{ margin: "0", fontSize: "0.86rem", color: "var(--text-muted)" }}>
-              Package size: <strong style={{ color: "var(--text)" }}>{product.quantity}</strong>
+            <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-muted)" }}>
+              Package size: <strong style={{ color: "var(--pine)" }}>{product.quantity}</strong>
             </p>
           )}
-          <p style={{ margin: "6px 0 0", fontSize: "0.82rem", color: "var(--text-dim)" }}>
+          <p style={{ margin: "6px 0 0", fontSize: "0.82rem", color: "var(--ink-dim)" }}>
             Barcode: {product.code}
           </p>
         </div>
 
         <div className="detail-panel">
-          <p className="detail-brand" style={score ? { color: score.color } : undefined}>
-            {product.brands || "OpenFoodFacts"}
-          </p>
-          <h1
-            className="detail-title"
-            style={{ viewTransitionName: `food-title-${product.code}` }}
-          >
-            {product.product_name}
-          </h1>
+          <p className="detail-brand">{product.brands || "OpenFoodFacts"}</p>
+          <h1 className="detail-title">{product.product_name}</h1>
 
           <div className="detail-actions">
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={(e) => onAddToPlate(product, e.currentTarget)}
-            >
+            <button type="button" className="btn-primary" onClick={() => onAddToPlate(product)}>
               <Plus size={16} />
-              Add 100g to Plate
-            </button>
-
-            <button
-              type="button"
-              className={`btn-secondary ${isSaved ? "saved" : ""}`}
-              style={isSaved ? { borderColor: "#f43f5e", color: "#f43f5e" } : undefined}
-              onClick={(e) => onToggleSave(product, e.currentTarget)}
-            >
-              <Heart size={16} fill={isSaved ? "currentColor" : "none"} />
-              {isSaved ? "Saved" : "Save food"}
+              Add to Today
             </button>
 
             <button
               type="button"
               className="btn-secondary"
-              onClick={() => onToggleCompare(product)}
+              style={isSaved ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
+              onClick={() => onToggleSave(product)}
             >
+              <Heart size={16} fill={isSaved ? "currentColor" : "none"} />
+              {isSaved ? "Saved" : "Save food"}
+            </button>
+
+            <button type="button" className="btn-secondary" onClick={() => onToggleCompare(product)}>
               <GitCompareArrows size={16} />
               {isComparing ? "In Compare" : "Compare"}
             </button>
@@ -330,9 +288,7 @@ export default function DetailPage({
                     <i className="stat-dot" style={{ background: s.color }} />
                     {s.label}
                   </span>
-                  <strong>
-                    <Odometer value={s.val} decimals={s.decimals} suffix={s.unit} />
-                  </strong>
+                  <strong>{s.val !== null ? `${formatNum(s.val, s.decimals)}${s.unit}` : "—"}</strong>
                 </div>
               ))}
             </div>
@@ -348,7 +304,7 @@ export default function DetailPage({
           {allergens.length > 0 && (
             <div className="detail-section">
               <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <AlertTriangle size={16} color="#f43f5e" />
+                <AlertTriangle size={16} color="var(--danger)" />
                 Allergens
               </h3>
               <div className="allergen-list">

@@ -19,7 +19,7 @@ export default function FoodMarquee({ onSelect }) {
       <div className="marquee-track">
         {loop.map((item, idx) => (
           <button
-            key={`${item.query}-${idx}`}
+            key={item.query + "-" + idx}
             type="button"
             className="marquee-pill"
             onClick={() => onSelect(item.query)}

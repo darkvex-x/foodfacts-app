@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Route, Routes } from "react-router-dom";
 import { GitCompareArrows, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import NavBar from "./components/NavBar";
 import LogFoodModal from "./components/LogFoodModal";
 import HomePage from "./pages/HomePage";
@@ -11,7 +12,6 @@ import useFoodSearch from "./hooks/useFoodSearch";
 import { MEALS } from "./utils/nutrition";
 
 const SAVED_KEY = "foodfacts_saved_items";
-const THEME_KEY = "nutrivue_theme_v2";
 const PLATE_KEY = "foodfacts_daily_plate";
 const GOAL_KEY = "foodfacts_calorie_goal";
 
@@ -24,33 +24,22 @@ const loadJSON = (key, fallback) => {
   }
 };
 
+const pageVariants = {
+  initial: { opacity: 0, y: 30 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -30 },
+};
+
 export default function App() {
   const searchState = useFoodSearch();
   const [saved, setSaved] = useState(() => loadJSON(SAVED_KEY, []));
   const [plate, setPlate] = useState(() => loadJSON(PLATE_KEY, []));
   const [calorieGoal, setCalorieGoal] = useState(() => loadJSON(GOAL_KEY, 2000));
   const [compare, setCompare] = useState([]);
-  const [logTarget, setLogTarget] = useState(null); // { product, initialEntry }
+  const [logTarget, setLogTarget] = useState(null);
   const [toasts, setToasts] = useState([]);
 
   const toastId = useRef(0);
-
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem(THEME_KEY) || "light";
-    } catch {
-      return "light";
-    }
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // ignore
-    }
-  }, [theme]);
 
   useEffect(() => {
     try {
@@ -76,15 +65,43 @@ export default function App() {
     }
   }, [calorieGoal]);
 
+  /* ---------- Keyboard shortcuts ---------- */
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (
+        e.key === "/" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        e.target &&
+        !(e.target.isContentEditable || false)
+      ) {
+        const active = document.activeElement;
+        const isInput =
+          active &&
+          (active.tagName === "INPUT" || active.tagName === "TEXTAREA");
+        if (!isInput) {
+          e.preventDefault();
+          const input = document.querySelector(".search-input");
+          input?.focus();
+        }
+      }
+      if (e.key === "Escape") {
+        setLogTarget(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const savedCodes = useMemo(() => new Set(saved.map((i) => i.code)), [saved]);
   const compareCodes = useMemo(() => new Set(compare.map((i) => i.code)), [compare]);
 
   const pushToast = useCallback((message, undoAction = null) => {
     const id = ++toastId.current;
-    setToasts((prev) => [...prev.slice(-2), { id, message, undoAction }]);
+    setToasts((prev) => [...prev.slice(-3), { id, message, undoAction }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3400);
+    }, 4000);
   }, []);
 
   const handleToggleSave = useCallback(
@@ -192,89 +209,104 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <NavBar
-        savedCount={saved.length}
-        compareCount={compare.length}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
-      />
+      <NavBar savedCount={saved.length} compareCount={compare.length} />
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <HomePage
-              searchState={searchState}
-              savedCodes={savedCodes}
-              compareCodes={compareCodes}
-              plate={plate}
-              calorieGoal={calorieGoal}
-              onChangeGoal={setCalorieGoal}
-              onEditEntry={handleOpenEditModal}
-              onRemoveEntry={handleRemoveEntry}
-              onClearPlate={handleClearPlate}
-              onAddToPlate={handleOpenAddModal}
-              onToggleSave={handleToggleSave}
-              onToggleCompare={handleToggleCompare}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={locationKey()}
+          className="page-shell"
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          variants={pageVariants}
+          transition={{ duration: 0.4, ease: "easeInOut" }}
+        >
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  searchState={searchState}
+                  savedCodes={savedCodes}
+                  compareCodes={compareCodes}
+                  plate={plate}
+                  calorieGoal={calorieGoal}
+                  onChangeGoal={setCalorieGoal}
+                  onEditEntry={handleOpenEditModal}
+                  onRemoveEntry={handleRemoveEntry}
+                  onClearPlate={handleClearPlate}
+                  onAddToPlate={handleOpenAddModal}
+                  onToggleSave={handleToggleSave}
+                  onToggleCompare={handleToggleCompare}
+                />
+              }
             />
-          }
-        />
-        <Route
-          path="/compare"
-          element={
-            <ComparePage
-              items={compare}
-              onRemove={handleRemoveCompare}
-              onClear={() => setCompare([])}
+            <Route
+              path="/compare"
+              element={
+                <ComparePage
+                  items={compare}
+                  onRemove={handleRemoveCompare}
+                  onClear={() => setCompare([])}
+                />
+              }
             />
-          }
-        />
-        <Route
-          path="/food/:barcode"
-          element={
-            <DetailPage
-              savedCodes={savedCodes}
-              compareCodes={compareCodes}
-              onToggleSave={handleToggleSave}
-              onToggleCompare={handleToggleCompare}
-              onAddToPlate={handleOpenAddModal}
+            <Route
+              path="/food/:barcode"
+              element={
+                <DetailPage
+                  savedCodes={savedCodes}
+                  compareCodes={compareCodes}
+                  onToggleSave={handleToggleSave}
+                  onToggleCompare={handleToggleCompare}
+                  onAddToPlate={handleOpenAddModal}
+                />
+              }
             />
-          }
-        />
-        <Route
-          path="/saved"
-          element={
-            <SavedPage
-              saved={saved}
-              savedCodes={savedCodes}
-              compareCodes={compareCodes}
-              onToggleSave={handleToggleSave}
-              onToggleCompare={handleToggleCompare}
-              onAddToPlate={handleOpenAddModal}
-              onClearAll={handleClearSaved}
+            <Route
+              path="/saved"
+              element={
+                <SavedPage
+                  saved={saved}
+                  savedCodes={savedCodes}
+                  compareCodes={compareCodes}
+                  onToggleSave={handleToggleSave}
+                  onToggleCompare={handleToggleCompare}
+                  onAddToPlate={handleOpenAddModal}
+                  onClearAll={handleClearSaved}
+                />
+              }
             />
-          }
-        />
-      </Routes>
+          </Routes>
+        </motion.div>
+      </AnimatePresence>
 
       {compare.length === 2 && (
-        <div className="compare-dock">
-          <div className="compare-dock-names">
-            <GitCompareArrows size={15} />
-            <span>2 foods ready</span>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
+          transition={{ duration: 0.3 }}
+          className="compare-dock"
+        >
+          <div className="compare-dock-inner glass-strong">
+            <div className="compare-dock-left">
+              <GitCompareArrows size={15} />
+              <span>2 foods ready to compare</span>
+            </div>
+            <Link to="/compare" className="btn-primary">
+              Open Compare
+            </Link>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setCompare([])}
+              aria-label="Clear compare list"
+            >
+              <X size={16} />
+            </button>
           </div>
-          <Link to="/compare" className="btn-primary" style={{ padding: "7px 14px", fontSize: "0.82rem" }}>
-            Open Compare
-          </Link>
-          <button
-            type="button"
-            className="search-clear"
-            onClick={() => setCompare([])}
-            aria-label="Clear compare list"
-          >
-            <X size={14} />
-          </button>
-        </div>
+        </motion.div>
       )}
 
       {logTarget && (
@@ -288,7 +320,14 @@ export default function App() {
 
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
-          <div className="toast" key={t.id}>
+          <motion.div
+            key={t.id}
+            initial={{ x: 40, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: 40, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 400, damping: 22 }}
+            className="toast"
+          >
             <span>{t.message}</span>
             {t.undoAction && (
               <button
@@ -302,9 +341,16 @@ export default function App() {
                 Undo
               </button>
             )}
-          </div>
+          </motion.div>
         ))}
       </div>
     </div>
   );
+}
+
+function locationKey() {
+  if (typeof window !== "undefined") {
+    return window.location.pathname;
+  }
+  return "/";
 }

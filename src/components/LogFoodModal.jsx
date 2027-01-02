@@ -1,11 +1,6 @@
 import { useMemo, useState } from "react";
 import { Check, X } from "lucide-react";
-import {
-  formatNum,
-  getServingOptions,
-  MEALS,
-  scaleNutriments,
-} from "../utils/nutrition";
+import { formatNum, getServingOptions, MEALS, scaleNutriments } from "../utils/nutrition";
 
 export default function LogFoodModal({ product, initialEntry = null, onConfirm, onClose }) {
   const options = useMemo(() => getServingOptions(product), [product]);
@@ -19,7 +14,9 @@ export default function LogFoodModal({ product, initialEntry = null, onConfirm, 
   const [meal, setMeal] = useState(initialEntry?.meal || "breakfast");
   const [unitId, setUnitId] = useState(defaultOpt.id);
   const [quantity, setQuantity] = useState(
-    initialEntry?.quantity !== undefined ? String(initialEntry.quantity) : String(defaultOpt.defaultQty),
+    initialEntry?.quantity !== undefined
+      ? String(initialEntry.quantity)
+      : String(defaultOpt.defaultQty),
   );
 
   const selectedUnit = options.find((o) => o.id === unitId) || options[0];
@@ -62,8 +59,18 @@ export default function LogFoodModal({ product, initialEntry = null, onConfirm, 
   const presets = selectedUnit.id === "g" ? [50, 100, 150, 200] : [0.5, 1, 1.5, 2];
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Log food">
-      <form className="modal-card log-modal" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
+    <div
+      className="modal-backdrop"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Log food"
+    >
+      <form
+        className="modal-card log-modal"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={handleSubmit}
+      >
         <div className="modal-head">
           <div>
             <h2>{initialEntry ? "Edit logged food" : "Add to Today"}</h2>
@@ -77,7 +84,6 @@ export default function LogFoodModal({ product, initialEntry = null, onConfirm, 
           </button>
         </div>
 
-        {/* Meal slot */}
         <div className="form-field">
           <label className="field-label">Meal</label>
           <div className="meal-selector" role="group" aria-label="Choose meal">
@@ -94,7 +100,6 @@ export default function LogFoodModal({ product, initialEntry = null, onConfirm, 
           </div>
         </div>
 
-        {/* Serving unit + quantity */}
         <div className="form-row-2">
           <div className="form-field">
             <label className="field-label" htmlFor="serving-unit-select">
@@ -143,7 +148,6 @@ export default function LogFoodModal({ product, initialEntry = null, onConfirm, 
           ))}
         </div>
 
-        {/* Live nutrition preview for selected serving */}
         <div className="serving-preview">
           <div className="serving-preview-head">
             <span>Nutrition for this serving</span>

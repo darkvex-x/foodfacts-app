@@ -1,0 +1,435 @@
+/* =========================================================
+   NutriVue 2.0 — UI Effects Layer
+   Glassmorphism, motion tokens, micro-interactions
+   Loaded after index.css; utilities and components override here.
+   ========================================================= */
+
+/* ---------- Motion & Glass Tokens ---------- */
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 10px 40px -12px rgba(36, 21, 43, 0.16);
+  --glass-dark-bg: rgba(36, 21, 43, 0.55);
+  --glass-dark-border: rgba(245, 239, 230, 0.18);
+
+  --glow-copper: rgba(200, 120, 74, 0.5);
+  --glow-berry: rgba(96, 51, 79, 0.45);
+  --glow-plum: rgba(36, 21, 43, 0.45);
+
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  --ease-glide: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 0.28s;
+  --duration-base: 0.5s;
+
+  --radius-xl: 22px;
+}
+
+[data-theme="dark"] {
+  --glass-bg: var(--glass-dark-bg);
+  --glass-border: var(--glass-dark-border);
+}
+
+/* ---------- Gradient Mesh Background ---------- */
+.mesh-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(96, 51, 79, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(200, 120, 74, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 50% 0%, rgba(36, 21, 43, 0.06) 0%, transparent 30%);
+  background-size: 200% 200%, 200% 200%, 100% 100%;
+  animation: mesh-drift 14s ease-in-out infinite alternate;
+  transition: background-color 0.3s ease;
+}
+
+[data-theme="dark"] .mesh-bg {
+  background-image:
+    radial-gradient(circle at 10% 20%, rgba(160, 110, 150, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(180, 110, 70, 0.16) 0%, transparent 40%);
+}
+
+@keyframes mesh-drift {
+  0% { background-position: 0% 0%, 100% 100%, 0% 0%; }
+  100% { background-position: 100% 100%, 0% 0%, 0% 0%; }
+}
+
+/* ---------- Glass Utilities ---------- */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-panel {
+  position: relative;
+  overflow: hidden;
+}
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0.25) 100%
+  );
+  opacity: 0.6;
+}
+[data-theme="dark"] .glass-panel::before {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  opacity: 0.5;
+}
+
+/* ---------- Glow Buttons ---------- */
+.btn-glow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-glow::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 180deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.45) 120%,
+    rgba(255, 255, 255, 0) 200%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.6s ease;
+  transform: rotate(0deg);
+  z-index: 0;
+}
+.btn-glow:hover::after {
+  opacity: 1;
+  transform: rotate(120deg);
+}
+.btn-glow:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Entry / Page Motion Classes ---------- */
+.slide-up-fade {
+  animation: slide-up-fade var(--duration-base) var(--ease-glide) both;
+}
+@keyframes slide-up-fade {
+  from { opacity: 0; transform: translateY(18px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.scale-in {
+  animation: scale-in var(--duration-fast) var(--ease-glide) both;
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--glow-copper); opacity: 1; }
+  50% { box-shadow: 0 0 0 10px rgba(200, 120, 74, 0); opacity: 0.85; }
+}
+
+.stagger-1 { animation-delay: 0.06s; }
+.stagger-2 { animation-delay: 0.12s; }
+.stagger-3 { animation-delay: 0.18s; }
+.stagger-4 { animation-delay: 0.24s; }
+
+/* ---------- Page Shell ---------- */
+.app-shell {
+  isolation: isolate;
+}
+.page-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ---------- Glass Nav ---------- */
+.navbar-wrap {
+  background: var(--glass-bg) !important;
+  border-bottom-color: var(--glass-border) !important;
+}
+[data-theme="dark"] .navbar-wrap {
+  background: var(--glass-dark-bg) !important;
+}
+.nav-pill {
+  border: 1px solid transparent !important;
+}
+.nav-pill.active {
+  background: var(--copper) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px -4px var(--glow-copper);
+}
+
+/* ---------- Glass Food Cards ---------- */
+.food-card {
+  border: 1px solid var(--glass-border) !important;
+  background: var(--glass-bg) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+.food-card:hover {
+  transform: translateY(-6px) !important;
+  box-shadow: 0 20px 50px -14px rgba(36, 21, 43, 0.22) !important;
+  border-color: var(--copper) !important;
+}
+.food-card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.food-card-back {
+  background: var(--glass-bg) !important;
+  border-color: var(--berry) !important;
+}
+.card-media {
+  background: var(--ivory-deep) !important;
+  border-bottom-color: var(--glass-border) !important;
+}
+[data-theme="dark"] .card-media {
+  background: var(--surface-subtle) !important;
+}
+.fab-mini {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: 0 4px 12px -6px rgba(36, 21, 43, 0.2);
+}
+.fab-mini.saved, .fab-mini.comparing {
+  box-shadow: 0 4px 14px -4px var(--glow-berry);
+}
+
+/* ---------- Glowing Chips & Pills ---------- */
+.chip, .grade-pill, .goal-chip {
+  transition: all 0.2s ease;
+}
+.chip:hover, .grade-pill:hover {
+  transform: translateY(-1px);
+}
+.grade-pill.active {
+  box-shadow: 0 0 0 6px rgba(96, 51, 79, 0.18);
+}
+
+/* ---------- Search Bar ---------- */
+.search-form {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+}
+.search-form:focus-within {
+  border-color: var(--copper) !important;
+  box-shadow: 0 0 0 4px rgba(200, 120, 74, 0.14), var(--glass-shadow) !important;
+}
+
+/* ---------- Modal Glass ---------- */
+.modal-card {
+  background: var(--surface) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: 0 24px 70px -20px rgba(36, 21, 43, 0.5) !important;
+}
+[data-theme="dark"] .modal-card {
+  background: var(--surface-subtle) !important;
+}
+.modal-backdrop {
+  background: linear-gradient(to bottom, rgba(36, 21, 43, 0.5), rgba(36, 21, 43, 0.7)) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  background: var(--glass-bg) !important;
+  border-left-color: var(--copper) !important;
+  box-shadow: var(--shadow-modal) !important;
+  backdrop-filter: blur(8px) !important;
+  border: 1px solid var(--glass-border);
+}
+
+/* ---------- Hero ---------- */
+.mag-hero {
+  background: linear-gradient(135deg, var(--plum) 0%, var(--berry) 55%, #140919 100%) !important;
+  border-bottom-color: var(--copper) !important;
+}
+.mag-hero-visual {
+  border-color: rgba(217, 166, 160, 0.35) !important;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* ---------- Dashboard ---------- */
+.today-dashboard {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+  border-top: 3px solid var(--copper) !important;
+}
+[data-theme="dark"] .today-dashboard {
+  background: var(--glass-dark-bg) !important;
+}
+.goal-bar-fill {
+  background: linear-gradient(90deg, var(--berry), var(--copper), var(--rose)) !important;
+  position: relative;
+  overflow: hidden;
+}
+.goal-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.35) 40%, transparent 80%);
+  animation: shine 2.2s linear infinite;
+}
+@keyframes shine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.meal-row {
+  background: var(--surface-subtle);
+  border-radius: var(--radius-sm);
+  border-bottom-color: var(--border) !important;
+}
+
+/* ---------- Summary Card ---------- */
+.summary-card {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-border) !important;
+}
+
+/* ---------- Suggested Cards ---------- */
+.suggested-card {
+  background: var(--ivory-deep) !important;
+  border: 1px dashed var(--glass-border) !important;
+}
+.suggested-card:hover {
+  border-style: solid !important;
+  border-color: var(--copper) !important;
+  background: var(--glass-bg) !important;
+}
+
+/* ---------- Confetti Canvas ---------- */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+/* ---------- FAB ---------- */
+.fab-float {
+  position: fixed;
+  right: 24px;
+  bottom: 28px;
+  z-index: 70;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--copper);
+  color: #fff;
+  box-shadow: 0 10px 30px -8px rgba(200, 120, 74, 0.5);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.fab-float:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 14px 36px -8px rgba(200, 120, 74, 0.65);
+  background: var(--copper-hover);
+}
+.fab-float:active {
+  transform: scale(0.93);
+}
+.fab-label {
+  position: fixed;
+  right: 92px;
+  bottom: 34px;
+  z-index: 71;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  box-shadow: var(--shadow-modal);
+}
+[data-theme="dark"] .fab-label {
+  background: var(--white);
+  color: var(--ink);
+}
+
+/* ---------- Meal Tab Pill ---------- */
+.meal-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.meal-tab:hover {
+  border-color: var(--berry);
+  color: var(--ink);
+}
+.meal-tab.active {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: var(--ivory);
+  box-shadow: 0 0 0 4px rgba(36, 21, 43, 0.14);
+}
+
+/* ---------- Week Sparkline ---------- */
+.spark-line {
+  stroke: var(--ink-dim);
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+}
+.spark-dot {
+  fill: var(--copper);
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .slide-up-fade, .scale-in, .float-slow, .pulse-glow, .stagger-1,
+  .stagger-2, .stagger-3, .stagger-4 {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .mesh-bg { animation: none !important; }
+}

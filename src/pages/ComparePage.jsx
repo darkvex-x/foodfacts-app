@@ -32,9 +32,7 @@ export default function ComparePage({ items, onRemove, onClear }) {
             <GitCompareArrows size={24} />
           </div>
           <h3>
-            {items.length === 0
-              ? "Pick 2 foods to compare"
-              : `1 selected — pick 1 more food`}
+            {items.length === 0 ? "Pick 2 foods to compare" : "1 selected — pick 1 more food"}
           </h3>
           <p>
             {items.length === 0
@@ -43,11 +41,7 @@ export default function ComparePage({ items, onRemove, onClear }) {
           </p>
           {items.length === 1 && (
             <div style={{ marginBottom: 16 }}>
-              <button
-                type="button"
-                className="chip"
-                onClick={() => onRemove(items[0].code)}
-              >
+              <button type="button" className="chip" onClick={() => onRemove(items[0].code)}>
                 Remove {items[0].product_name} <X size={12} />
               </button>
             </div>
@@ -66,17 +60,16 @@ export default function ComparePage({ items, onRemove, onClear }) {
                 {(() => {
                   const s = getNutriScoreMeta(items[0].nutriscore_grade);
                   return s ? (
-                    <span className="status-badge good" style={{ color: s.color, background: s.bg, marginTop: 6 }}>
+                    <span
+                      className="status-badge good"
+                      style={{ color: s.color, background: s.bg, marginTop: 6 }}
+                    >
                       Nutri-Score {s.label}
                     </span>
                   ) : null;
                 })()}
                 <div style={{ marginTop: 8 }}>
-                  <button
-                    type="button"
-                    className="chip"
-                    onClick={() => onRemove(items[0].code)}
-                  >
+                  <button type="button" className="chip" onClick={() => onRemove(items[0].code)}>
                     Remove <X size={12} />
                   </button>
                 </div>
@@ -89,17 +82,16 @@ export default function ComparePage({ items, onRemove, onClear }) {
                 {(() => {
                   const s = getNutriScoreMeta(items[1].nutriscore_grade);
                   return s ? (
-                    <span className="status-badge good" style={{ color: s.color, background: s.bg, marginTop: 6 }}>
+                    <span
+                      className="status-badge good"
+                      style={{ color: s.color, background: s.bg, marginTop: 6 }}
+                    >
                       Nutri-Score {s.label}
                     </span>
                   ) : null;
                 })()}
                 <div style={{ marginTop: 8 }}>
-                  <button
-                    type="button"
-                    className="chip"
-                    onClick={() => onRemove(items[1].code)}
-                  >
+                  <button type="button" className="chip" onClick={() => onRemove(items[1].code)}>
                     Remove <X size={12} />
                   </button>
                 </div>
@@ -116,12 +108,16 @@ export default function ComparePage({ items, onRemove, onClear }) {
               return (
                 <div className="compare-row" key={m.key}>
                   <div className={`compare-val ${aWins ? "win" : ""}`}>
-                    {aWins && <Trophy size={13} style={{ marginRight: 5, verticalAlign: "-1px" }} />}
+                    {aWins && (
+                      <Trophy size={13} style={{ marginRight: 5, verticalAlign: "-1px" }} />
+                    )}
                     {na !== null ? `${formatNum(na)}${m.unit}` : "—"}
                   </div>
                   <span className="compare-metric">{m.label}</span>
                   <div className={`compare-val ${bWins ? "win" : ""}`}>
-                    {bWins && <Trophy size={13} style={{ marginRight: 5, verticalAlign: "-1px" }} />}
+                    {bWins && (
+                      <Trophy size={13} style={{ marginRight: 5, verticalAlign: "-1px" }} />
+                    )}
                     {nb !== null ? `${formatNum(nb)}${m.unit}` : "—"}
                   </div>
                 </div>

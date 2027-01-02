@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { Bookmark, GitCompareArrows, Leaf, Moon, Search, Sun } from "lucide-react";
+import { Bookmark, GitCompareArrows, Leaf, Search } from "lucide-react";
 
-export default function NavBar({ savedCount, compareCount, theme, onToggleTheme }) {
+export default function NavBar({ savedCount, compareCount }) {
   return (
     <header className="navbar-wrap">
       <nav className="navbar" aria-label="Main navigation">
@@ -36,16 +36,6 @@ export default function NavBar({ savedCount, compareCount, theme, onToggleTheme 
             {savedCount > 0 && <span className="nav-badge">{savedCount}</span>}
           </NavLink>
         </div>
-
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={onToggleTheme}
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-        >
-          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
       </nav>
     </header>
   );

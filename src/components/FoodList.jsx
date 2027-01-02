@@ -1,10 +1,19 @@
+import { motion } from "framer-motion";
 import FoodCard from "./FoodCard";
+
+const listVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.06, delayChildren: 0.1 },
+  },
+};
 
 export function FoodSkeletonGrid({ count = 8 }) {
   return (
     <div className="food-grid" aria-busy="true" aria-label="Loading food results">
       {Array.from({ length: count }).map((_, i) => (
-        <div className="skeleton-card" key={i}>
+        <div key={i} className="skeleton-card">
           <div className="skel skel-img" />
           <div className="skel skel-sm" />
           <div className="skel skel-lg" />
@@ -26,7 +35,12 @@ export default function FoodList({
   onAddToPlate,
 }) {
   return (
-    <div className="food-grid">
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={listVariants}
+      className="food-grid"
+    >
       {products.map((product, index) => (
         <FoodCard
           key={product.code}
@@ -39,6 +53,6 @@ export default function FoodList({
           onAddToPlate={onAddToPlate}
         />
       ))}
-    </div>
+    </motion.div>
   );
 }

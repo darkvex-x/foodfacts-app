@@ -36,11 +36,11 @@ export default function SavedPage({
       {saved.length === 0 ? (
         <div className="empty-state">
           <div className="empty-icon">
-            <Bookmark size={26} />
+            <Bookmark size={24} />
           </div>
           <h3>Nothing saved yet</h3>
           <p>Tap the heart icon on any food card to keep it handy or compare it later.</p>
-          <Link to="/" viewTransition className="btn-primary">
+          <Link to="/" className="btn-primary">
             <Compass size={16} />
             Explore foods
           </Link>

@@ -68,7 +68,7 @@ export default function FoodCard({
             <div className="card-actions-float">
               <button
                 type="button"
-                className={`fab-mini ${flipped ? "xray-active" : ""}`}
+                className="fab-mini"
                 onClick={() => setFlipped(true)}
                 aria-label="Flip for nutrition label"
                 title="Nutrition label"
@@ -121,7 +121,7 @@ export default function FoodCard({
                 className="btn-primary card-add-btn"
                 onClick={() => onAddToPlate(product)}
               >
-                <Plus size={15} />
+                <Plus size={15} strokeWidth={2.4} />
                 Add
               </button>
               <Link to={`/food/${product.code}`} className="btn-secondary card-detail-btn">
