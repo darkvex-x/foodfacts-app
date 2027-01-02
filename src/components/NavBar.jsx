@@ -7,7 +7,7 @@ export default function NavBar({ savedCount, compareCount }) {
       <nav className="navbar" aria-label="Main navigation">
         <NavLink to="/" className="brand">
           <div className="brand-mark brand-logo-wrap">
-            <img src="/nutrivue-logo.png" alt="NutriVue logo" className="brand-logo" />
+            <img src="/nutrivue-logo.png?v=2" alt="NutriVue logo" className="brand-logo" />
           </div>
           <span>NutriVue</span>
         </NavLink>
